@@ -79,11 +79,11 @@ const Sidebar = () => {
       </Box>
 
       <List sx={{ p: 1 }}>
-        {currentUser?.isAdmin && (
+       {/* {currentUser?.isAdmin && (*/}
           <ListItemButton
             component={Link}
-            to="/dashboard?tab=dash"
-            selected={tab === 'dash'}
+            to="/dashboard?tab=profile"
+            selected={tab === 'profile'}
             sx={sidebarItemStyles}
           >
             <ListItemIcon>
@@ -92,7 +92,7 @@ const Sidebar = () => {
 
             <ListItemText primary="Dashboard" />
           </ListItemButton>
-        )}
+       {/*} )}. */}
 
         <ListItemButton
           component={Link}
