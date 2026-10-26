@@ -11,15 +11,64 @@ TextField,
 Typography,
 } from '@mui/material'
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
+import { useState } from 'react'
 
 
 
 const Profile = () => {
     const currentUser = useCurrentUser()
+    const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
+    const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
+    const [imageFileUrl, setImageFileUrl] = useState(null)
+    const [uploading, setUploading] = useState(false)
+    const [uploadError, setUploadError] = useState('')
+
     const handleSubmit = (e) =>{
          e.preventDefault()
 
     }
+    const handleImageChange = async(e) => {
+        const file = e.target.files[0]
+        if (!file){
+           await uploadImage(file)
+        }
+
+    }
+    const uploadImage = async (file) => {
+        const data = new FormData()
+
+        data.append('file', file)
+        data.append('upload_preset', UPLOAD_PRESET)
+
+        try {
+            setUploading(true)
+
+            const response = await fetch(
+            `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+            {
+                method: 'POST',
+                body: data,
+            }
+            )
+
+        const result = await response.json()
+
+        if (!response.ok) {
+        throw new Error(
+            result.error?.message || 'Image upload failed.'
+        )
+    }
+            // Cloudinary returns the uploaded image URL
+            setImageFileUrl(result.secure_url)
+
+        } catch (error) {
+            setUploadError(error.message)
+        } finally {
+            setUploading(false)
+        }
+        }
+
+    
   return (
     <Box sx={{ maxWidth: 700, mx: 'auto' }}>
     <Typography variant="h4" fontWeight={700} gutterBottom>
@@ -40,7 +89,7 @@ const Profile = () => {
     <Stack spacing={3}>
       <Stack direction="row" spacing={2} alignItems="center">
         <Avatar
-          src={currentUser?.profilePicture || undefined}
+          src={imageFileUrl || currentUser?.profilePicture}
           sx={{ width: 88, height: 88 }}
         >
           {currentUser?.username?.charAt(0).toUpperCase()}
@@ -48,12 +97,29 @@ const Profile = () => {
 
         <Box>
           <Button
+            component="label"
             size="small"
             startIcon={<PhotoCameraIcon />}
-            sx={{ mt: 0.5 }}
-          >
-            Change photo
-          </Button>
+            >
+             {uploading ? 'Uploading...' : 'Change photo'}
+            <input
+                hidden
+                accept="image/*"
+                type="file"
+                onChange={handleImageChange}
+            />
+            </Button>
+            {uploadError && (
+            <Typography color="error" variant="body2">
+                {uploadError}
+            </Typography>
+            )}
+
+            {imageFileUrl && !uploading && !uploadError && (
+            <Typography color="success.main" variant="body2">
+                Image uploaded successfully
+            </Typography>
+            )}
         </Box>
       </Stack>
 
