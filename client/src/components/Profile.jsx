@@ -1,5 +1,4 @@
-
-import { useCurrentUser } from '../stores/auth.store'
+import { useCurrentUser, useAuthActions } from '../stores/auth.store'
 import {
 Avatar,
 Box,
@@ -17,19 +16,43 @@ import { useState } from 'react'
 
 const Profile = () => {
     const currentUser = useCurrentUser()
+    const actions = useAuthActions()
+      console.log('Auth actions:', actions)
+      console.log('updateProfile:', actions.updateProfile)
+
+    const [username, setUsername] = useState(currentUser.username)
+    const [email, setEmail] = useState(currentUser.email)
+    const [password, setPassword] = useState('')
     const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
     const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
     const [imageFileUrl, setImageFileUrl] = useState(null)
     const [uploading, setUploading] = useState(false)
     const [uploadError, setUploadError] = useState('')
 
-    const handleSubmit = (e) =>{
+    const handleSubmit = async(e) =>{
          e.preventDefault()
+         try {
+          await actions.updateProfile({
+      username,
+      email,
+      password,
+      profilePicture: imageFileUrl || currentUser.profilePicture,
+    })
+    console.log('Profile updated successfully')
+         } catch (error) {
+          console.error('Profile update failed:', error)
+         }
+         /*await updateProfile({
+          username,
+          email,
+          password,
+          profilePicture: imageFileUrl,
+         })*/
 
     }
     const handleImageChange = async(e) => {
         const file = e.target.files[0]
-        if (!file){
+        if (file){
            await uploadImage(file)
         }
 
@@ -133,8 +156,8 @@ const Profile = () => {
 
           <TextField
             label="Username"
-            value={currentUser.username}
-            onChange={e => e.target.value}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
             fullWidth
             
           />
@@ -142,8 +165,8 @@ const Profile = () => {
           <TextField
             label="Email address"
             type="email"
-            value ={currentUser.email}
-            onChange={e => e.target.value}
+            value ={email}
+            onChange={(e) => setEmail(e.target.value)}
             fullWidth
             
           />
@@ -153,11 +176,15 @@ const Profile = () => {
             type="password"
             fullWidth
             placeholder="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             helperText="Only enter a password if you want to change it."
           />
 
           <Box>
-            <Button  fullWidth
+            <Button 
+                type="submit"
+                fullWidth
                 variant="contained"
                 sx={{
                 mt: 3,

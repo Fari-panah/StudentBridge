@@ -11,9 +11,20 @@ const getAll = async () => {
   const response = await axios.get(baseUrl)
   return response.data
 }
+const updateUser = async (userData, token) => {
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  }
+  const response = await axios.put(baseUrl, userData, config)
+  return response.data
+
+}
 
 export default {
   create,
   getAll,
+  updateUser
 }
 

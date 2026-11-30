@@ -7,6 +7,7 @@ import postRouter from './routes/posts.js'
 import usersRouter from './routes/users.js'
 import loginRouter from './routes/login.js'
 
+
 const app = express()
 
 mongoose
@@ -21,6 +22,7 @@ app.use(cors())
 app.use('/api/posts', postRouter)
 app.use('/api/users', usersRouter )
 app.use('/api/login', loginRouter )
+
 
 export default app
 

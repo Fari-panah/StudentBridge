@@ -1,9 +1,10 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import loginService from '../services/login'
+import userService from '../services/users'
 const useAuthStore = create(
   persist(
-    (set) => ({
+    (set, get) => ({
       currentUser: null,
 
       actions: {
@@ -22,10 +23,27 @@ const useAuthStore = create(
             currentUser: null,
           })
         },
+        updateProfile: async (userData) => {
+          const updatedUser = await userService.updateUser(
+            userData,
+            get().currentUser.token
+          )
+          set({
+            currentUser: {
+            ...get().currentUser,
+            ...updatedUser,
+    },
+          })
+        },
       },
     }),
     {
       name: 'auth-storage',
+
+      partialize: (state) => ({
+        currentUser: state.currentUser,
+      }),
+
     }
   )
 )
