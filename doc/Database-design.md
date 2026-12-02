@@ -157,7 +157,7 @@ Database structure and relationships:
         String text
         Date createdAt
     }
-```
+
 
 PK = Primary identifier
 
